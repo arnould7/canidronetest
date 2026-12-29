@@ -973,7 +973,7 @@ create table if not exists private.visit_salt (day date primary key, salt bytea 
 create table if not exists private.visit_today (h bytea primary key, day date not null default current_date, src text not null, steps text[] not null default '{}');
 revoke all on private.visit_salt, private.visit_today from public, anon, authenticated;
 
-create or replace function private.is_robot(ua text) returns boolean language sql immutable as $$
+create or replace function private.is_robot(ua text) returns boolean language sql immutable set search_path = '' as $$
   select coalesce(ua, '') = '' or ua ~* '(bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|curl|wget|python|monitor|scan)'; $$;
 
 -- the line of today's visitor, created the first time; null when the browser says nothing about itself

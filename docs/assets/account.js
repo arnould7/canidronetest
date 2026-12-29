@@ -10,6 +10,7 @@
   const certLabel = x => (fr && CERT_FR[x]) || x;
   const daysTo = d => d ? Math.round((new Date(d + "T12:00:00") - new Date()) / 864e5) : null;
 
+  const ALERTS = !!(window.FLYLEGAL_CONFIG || {}).alerts;
   const GOOGLE = !!(window.FLYLEGAL_CONFIG || {}).google;
   const ERR = { exists: "errExists", login: "errLogin", unconfirmed: "errUnconfirmed", weak: "errWeak", rate: "errRate", bademail: "errBadEmail", same: "errSame", demo: "errDemo", match: "errMatch" };
   const errText = er => { const m = (er && er.message) || String(er || ""); if (!ERR[m]) console.warn("account:", m); return ERR[m] ? t(ERR[m]) : t("errGeneric"); };
@@ -118,7 +119,7 @@
 
   async function exportData(u) {
     const [profile, drones, certs, trips, flights] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), st.listTrips(), st.listFlights().catch(() => [])]);
-    const pilot = await st.myPilot().catch(() => null), alerts = await st.listAlerts().catch(() => []);
+    const pilot = await st.myPilot().catch(() => null), alerts = ALERTS ? await st.listAlerts().catch(() => []) : [];
     const community = pilot ? { pilot_profile: pilot, posts: await st.listPosts({ user_id: u.id, limit: 1000 }).catch(() => []), stamps: await st.listStamps(u.id).catch(() => []), following: await st.listFollowing().catch(() => []) } : null;
     const data = { exported_at: new Date().toISOString(), site: "CanIDrone", account: { email: u.email, name: u.name }, profile, drones, certificates: certs, trips, flights, email_alerts: alerts, community };
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
@@ -186,7 +187,7 @@
     if (!info && params.get("confirmed")) info = t("confirmedOk");
     if (!info && params.get("email")) info = u.newEmail ? t("emailSentNew") : t("emailChanged");
     if (params.get("confirmed") || params.get("email")) history.replaceState(null, "", location.pathname);
-    const [p, drones, certs, pro, flights, pilot, admin, ban] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null), st.isAdmin().catch(() => false), st.myBan ? st.myBan().catch(() => null) : null]), alerts = await st.listAlerts().catch(() => []);
+    const [p, drones, certs, pro, flights, pilot, admin, ban] = await Promise.all([st.getProfile(), st.listDrones(), st.listCerts(), FL.premium.get(), st.listFlights().catch(() => []), st.myPilot().catch(() => null), st.isAdmin().catch(() => false), st.myBan ? st.myBan().catch(() => null) : null]), alerts = ALERTS ? await st.listAlerts().catch(() => []) : [];
     if (admin) try { localStorage.setItem("cid_me", "1"); } catch (e) {} // see visit.js
     const soon = certs.filter(c => { const d = daysTo(c.expires); return d !== null && d <= 60; });
     const brands = [...new Set(FL.drones.map(d => d.brand))];
@@ -224,13 +225,13 @@
           <label>${t("expires")}<input name="expires" type="date"></label>
           <button class="btn" type="submit">${t("addCert")}</button>
         </form></section>
-      <section class="card" id="alerts"><h2>${fr ? "Mes alertes par e-mail" : "My email alerts"}</h2>
+      ${!ALERTS ? "" : `<section class="card" id="alerts"><h2>${fr ? "Mes alertes par e-mail" : "My email alerts"}</h2>
         <p class="muted">${fr ? "Un e-mail quand les règles drone d'un de ces pays changent, et rien d'autre." : "One email when the drone rules of one of these countries change, and nothing else."}</p>
         <ul class="items">${alerts.map(a => `<li><span><strong translate="no">${esc(FL.cname(a.iso))}</strong></span><button class="x" type="button" data-del-alert="${a.iso}" aria-label="${t("delete")}">${FL.icon("x")}</button></li>`).join("") || `<li class="muted">${t("none")}</li>`}</ul>
         <form class="inline" data-form="alert">
           <label>${fr ? "Pays" : "Country"}<select name="iso" required>${ctyOpts("")}</select></label>
           <button class="btn" type="submit">${fr ? "Ajouter l'alerte" : "Add the alert"}</button>
-        </form></section>
+        </form></section>`}
       ${logbookSection(pro, flights, drones)}
       <section class="card"><h2>${t("security")}</h2>
         <p><span>${t("email")}</span>${FL.colon} <strong translate="no">${esc(u.email)}</strong></p>

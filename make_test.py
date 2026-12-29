@@ -18,6 +18,7 @@ with tempfile.TemporaryDirectory() as d:
     swap(w / "data/countries.json", r'"base_url":\s*"https://canidrone\.com/"', f'"base_url": "{URL}"')
     swap(w / "src/config.js", r'supabaseUrl: "[^"]*"', 'supabaseUrl: ""')
     swap(w / "src/config.js", r'supabaseAnonKey: "[^"]*"', 'supabaseAnonKey: ""')
+    swap(w / "src/config.js", r"alerts: (true|false)", "alerts: true")
     subprocess.run([sys.executable, "build.py"], cwd=w, check=True)
     out = w / "docs"
     for f in ("CNAME", "ads.txt", "sitemap.xml", "llms.txt", *[p.name for p in out.glob("google*.html")], *[p.name for p in out.glob("*.txt") if re.fullmatch(r"[0-9a-f]{32}", p.stem)]):

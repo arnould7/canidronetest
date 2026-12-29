@@ -71,5 +71,5 @@ Compte canidrone@gmail.com, propriété `https://canidrone.com/`. La preuve est 
 1. Base de données : lancer la fin de `supabase/schema.sql` (« Email when a rule changes », « Visitors, steps and origins »), puis les tâches « Every day » avec l'adresse du projet.
 2. Supabase → Edge Functions : publier `rule-alerts` (sans vérification de jeton : elle n'envoie que ce que la base a prévu, une fois par jour au plus).
 3. Resend → API Keys : créer une clé « Sending access » limitée à canidrone.com. Supabase → Edge Functions → Secrets : l'ajouter sous le nom `RESEND_API_KEY`. Ne jamais l'écrire dans le dépôt ni dans une conversation.
-4. Publier le site seulement après : les pages appellent ces fonctions.
+4. Dans `src/config.js`, passer `alerts` à `true`, lancer `python3 build.py` et publier : le bouton apparaît.
 

@@ -59,6 +59,7 @@ for _c in DATA["countries"]:
     if _c["verdict"] in ("restricted", "unclear") or any(IMPORTS.search(x) for x in _all):
         _c["imports"] = "ask" if _c["verdict"] == "unclear" and not any(IMPORTS.search(x) for x in _all) else "rule"
 PREMIUM_ON = not re.search(r"^\s*premium:\s*false", (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M)  # False = no subscription: no Premium page or menu link, the holiday planner is free
+ALERTS_ON = bool(re.search(r"^\s*alerts:\s*true", (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M))  # False = no email alert anywhere: no button, nothing in the account, nothing in the privacy page
 GLOSS = DATA.get("glossary", [])
 EU_MEMBERS = set(DATA["eu_members"])
 _cfg = lambda k: re.search(rf'^\s*{k}:\s*"?([\w-]*)', (ROOT / "src" / "config.js").read_text(encoding="utf-8"), re.M).group(1)  # noqa: E731
@@ -828,7 +829,7 @@ def country_page(ci, lang):
     srcs = [x["url"] for x in (c["sources"] if c else [])]
     ld = [{"@type": "WebPage", "name": title, "inLanguage": HTML_LANG.get(lang, lang), "dateModified": max(seen, TEXT_DATE), "lastReviewed": seen, "about": {"@type": "Country", "name": name, "identifier": iso}, **({"citation": srcs} if srcs else {})},
           crumbs_ld(lang, (TX[lang]["map"], ""), (name, rel)), faq_ld(items)]
-    chk = f'<p class="chk">{ic("calendar-check")}<span>{T("Checked on", "Vérifié le")} <time datetime="{seen}">{seen}</time></span><a href="#contacts">{T("See the sources", "Voir les sources")}</a><button type="button" class="send no-print" data-send hidden>{T("Share", "Partager")}</button></p><div class="alert no-print" data-alert="{iso}"><button type="button" class="btn ghost">{ic("mail")}{T("Email me if the rules change", "Préviens-moi si les règles changent")}</button></div>' if c else ""
+    chk = (f'<p class="chk">{ic("calendar-check")}<span>{T("Checked on", "Vérifié le")} <time datetime="{seen}">{seen}</time></span><a href="#contacts">{T("See the sources", "Voir les sources")}</a><button type="button" class="send no-print" data-send hidden>{T("Share", "Partager")}</button></p>' + (f'<div class="alert no-print" data-alert="{iso}"><button type="button" class="btn ghost">{ic("mail")}{T("Email me if the rules change", "Préviens-moi si les règles changent")}</button></div>' if ALERTS_ON else "")) if c else ""
     said = json.dumps([c, CUSTOMS.get(iso), EU if c and c["regime"] == "eu" else ""], ensure_ascii=False) + (" operator number Remote ID A1/A3 A2 open category" if c and c["regime"] == "eu" else "")
     words = [g for g in GLOSS if re.search(WORDS[g["term"]["en"]], said)]
     gloss = acc("words", T("Words explained", "Les mots expliqués"), '<dl class="gloss">' + "".join(f"<dt>{e(L(g['term'], lang))}</dt><dd>{e(L(g['def'], lang))}</dd>" for g in words) + "</dl>") if words else ""
@@ -1421,6 +1422,8 @@ PRIVACY = {
            "<strong>Signalements d'erreur.</strong> Si tu signales une erreur sur une page : ton message, le lien que tu donnes et ton e-mail si tu le laisses, conservés le temps de traiter le message. Pour limiter le spam, nous gardons une empreinte codée (hash) de ta connexion, pas ton adresse IP elle-même.",
            "<strong>Tes droits (RGPD).</strong> Tu peux consulter et modifier tes données dans ton compte, toutes les télécharger dans un fichier (« Télécharger mes données »), et supprimer ton compte et toutes tes données à tout moment avec le bouton en bas de la page compte. Pour toute demande : canidrone@gmail.com.",
            "<strong>Cookies.</strong> Seulement ce qui est nécessaire pour rester connecté et retenir tes choix. Si de la publicité ou des statistiques avec cookies sont ajoutées, une bannière te demandera d'abord ton accord."]}
+if not ALERTS_ON:
+    PRIVACY = {k: [x for x in v if not x.startswith(("<strong>Email alerts.", "<strong>Alertes par e-mail."))] for k, v in PRIVACY.items()}
 if ADS_ON:  # what Google asks a site with AdSense to tell its visitors (support.google.com/adsense/answer/1348695)
     _choice = lambda a, b: f' <button type="button" class="btn ghost sm" data-ad-choices>{a}</button> <span role="status"><span data-ad-nochoice hidden>{b}</span></span>'  # noqa: E731
     PRIVACY["en"][1] = "<strong>Why.</strong> Only to provide the service: personalised checklists and pilots' experiences. We do not sell your data. Your account, your drones and your papers are never given to Google for ads."
