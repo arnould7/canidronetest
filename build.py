@@ -82,7 +82,7 @@ def ic(name):
     return f'<svg class="ic" aria-hidden="true"><use href="%R%assets/icons.svg?v=%B%#{name}"></use></svg>'
 
 
-WP = '<svg class="wp" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1.5 22.5 20.5H1.5Z"></path></svg>'  # waypoint of a flight plan
+WP = '<svg class="wp" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20.5 1.5 1.5H22.5Z"></path></svg>'  # waypoint of a flight plan: it points to the next step (down; to the right in .legs on a wide screen)
 MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path class="mk-g" d="M10.8 53.2A30 30 0 0 1 53.2 10.8Z"></path><path class="mk-r" d="M53.2 10.8A30 30 0 0 1 10.8 53.2Z"></path><path class="mk-h" d="M47.6 16.4 57.9 26.7M40 24l17.4 17.4M32 32l18.6 18.6M24 40l14.6 14.6M16.4 47.6l6 6"></path><circle class="mk-o" cx="32" cy="32" r="28.5"></circle><path class="mk-o" d="M11.9 52.1 52.1 11.9"></path></svg>'
 
 

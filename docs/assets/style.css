@@ -196,14 +196,14 @@ input[readonly], textarea[readonly] { background: transparent; }
 .band .sub { margin-top: 14px; max-width: 44em; font-size: 17px; }
 /* the course line of a flight plan */
 .legs { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 54px; padding: 0; list-style: none; }
-.legs::before { content: ""; position: absolute; left: 12px; right: calc(100% / 6 - 12px); top: 10px; border-top: 3px solid var(--mag); }
+.legs li:not(:last-child)::before { content: ""; position: absolute; left: 12px; right: -12px; top: 9.5px; border-top: 3px solid var(--mag); } /* from this triangle to the next one, nothing after the last */
 .legs li { position: relative; padding-right: 22px; } .legs p { margin-top: 8px; font-size: 15px; color: var(--soft); }
 .wp { display: block; width: 24px; height: 22px; flex: none; position: relative; fill: var(--paper); stroke: var(--mag); stroke-width: 3; stroke-linejoin: round; }
-.legs .wp { margin-bottom: 18px; }
+.legs .wp { margin-bottom: 18px; transform: rotate(-90deg); }
 @media (max-width: 980px) {
   .legs { grid-template-columns: 1fr; margin-top: 34px; }
-  .legs::before { left: 10.5px; right: auto; top: 12px; bottom: 74px; border-top: 0; border-left: 3px solid var(--mag); }
-  .legs li { padding: 0 0 26px 44px; } .legs .wp { position: absolute; left: 0; top: 2px; }
+  .legs li:not(:last-child)::before { left: 10.5px; right: auto; top: 13px; bottom: -13px; border-top: 0; border-left: 3px solid var(--mag); }
+  .legs li { padding: 0 0 26px 44px; } .legs .wp { position: absolute; left: 0; top: 2px; transform: none; }
 }
 .hand { background: var(--sea); }
 .hand .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 40px 72px; align-items: center; } .hand p { margin: 16px 0 26px; max-width: 34em; }
